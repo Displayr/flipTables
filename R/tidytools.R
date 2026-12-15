@@ -461,7 +461,7 @@ getMatchIndex <- function(pattern, x, dim = "row", warn = TRUE)
         {
             r.pos <- (sum(runs$lengths[1:rri]) - runs$lengths[rri]) + (1:runs$lengths[rri])
             merged.patt <- paste(sel.vec[r.pos], collapse = ",")
-            if (any(grepl(gsub(" ", "", merged.patt), gsub(" ", "", x))))
+            if (any(grepl(gsub(" ", "", merged.patt), gsub(" ", "", x), fixed = TRUE)))
                 sel.ind[r.pos[-1]] <- NA
         }
     }

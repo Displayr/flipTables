@@ -639,6 +639,17 @@ test_that("Check for matches that contain commas",
 
 })
 
+test_that("Labels with commas and regex special characters are selected once",
+{
+    for (label in c("Store brands (e.g. Alpha, Beta)", "Score (1, 2"))
+    {
+        tab <- matrix(c(10, 20, 30), 3, 1,
+                      dimnames = list(c("Alpha", label, "Gamma"), "Count"))
+        expect_equal(getMatchIndex(label, rownames(tab)), 2)
+        expect_equal(SelectEntry(tab, label, "Count", return.single.value = TRUE), 20)
+    }
+})
+
 test_that("Check that partial matches are only used for unmatched rownames",
 {
     xx <- structure(4:1, .Names = c("Blue", "Dark Red", "Green Blue", "Yellow"))
