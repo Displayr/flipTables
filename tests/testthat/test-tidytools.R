@@ -641,7 +641,8 @@ test_that("Check for matches that contain commas",
 
 test_that("Labels with commas and regex special characters are selected once",
 {
-    for (label in c("Store brands (e.g. Alpha, Beta)", "Price (low, high"))
+    for (label in c("Store brands (e.g. Alpha, Beta)", "Price (low, high",
+                    "Store\u00a0brands (e.g. Alpha, Beta)"))
     {
         tab <- matrix(c(10, 20, 30), 3, 1,
                       dimnames = list(c("Alpha", label, "Gamma"), "Count"))
