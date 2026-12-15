@@ -649,6 +649,9 @@ test_that("Labels with commas and regex special characters are selected once",
         expect_equal(getMatchIndex(label, rownames(tab)), 2)
         expect_equal(SelectEntry(tab, label, "Count", return.single.value = TRUE), 20)
     }
+    # A selection that is already a vector is not split, so it keeps its non-breaking space
+    expect_equal(getMatchIndex(c("Store\u00a0brands", "Beta"),
+                               c("Alpha", "Store\u00a0brands,Beta", "Gamma")), 2)
 })
 
 test_that("Check that partial matches are only used for unmatched rownames",
