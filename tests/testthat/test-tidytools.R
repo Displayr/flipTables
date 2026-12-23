@@ -654,6 +654,38 @@ test_that("Labels with commas and regex special characters are selected once",
                                c("Alpha", "Store\u00a0brands,Beta", "Gamma")), 2)
 })
 
+test_that("A selection that is the full name of a row is not split at its commas",
+{
+    label <- "Store brands (e.g. Alpha, Gamma, Beta)"
+    tab <- matrix(c(10, 20, 30, 5, 7, 100), 6, 1,
+                  dimnames = list(c("Alpha", label, "Gamma", "Brands, Alpha", "Score (1, 2", "1,000"),
+                                  "Count"))
+    # The middle piece is the name of a different row
+    expect_equal(getMatchIndex(label, rownames(tab)), 2)
+    expect_equal(getMatchIndex(paste0("  ", label, " "), rownames(tab)), 2)
+    expect_equal(SelectEntry(tab, label, "Count", return.single.value = TRUE), 20)
+    expect_equal(rownames(SelectRows(tab, label)), label)
+    # A piece is the name of a different row, a row index, or part of a number
+    expect_equal(getMatchIndex("Brands, Alpha", rownames(tab)), 4)
+    expect_equal(getMatchIndex("Score (1, 2", rownames(tab)), 5)
+    expect_equal(getMatchIndex("1,000", rownames(tab)), 6)
+    # The middle piece matches no row
+    no.match <- "Store brands (e.g. Alpha, Delta, Beta)"
+    expect_silent(ind <- getMatchIndex(no.match, c("Alpha", no.match, "Gamma")))
+    expect_equal(ind, 2)
+    # Each piece is also the name of a row
+    expect_equal(getMatchIndex("A, B", c("A, B", "A", "B", "C")), 1)
+})
+
+test_that("A list of names or indices is still split at its commas",
+{
+    label <- "Store brands (e.g. Alpha, Gamma, Beta)"
+    row.names <- c("Alpha", label, "Gamma")
+    expect_equal(getMatchIndex("Alpha, Gamma", row.names), c(1, 3))
+    expect_equal(getMatchIndex("1, 3", row.names), c(1, 3))
+    expect_equal(getMatchIndex(paste0("\"", label, "\""), row.names), 2)
+})
+
 test_that("Check that partial matches are only used for unmatched rownames",
 {
     xx <- structure(4:1, .Names = c("Blue", "Dark Red", "Green Blue", "Yellow"))
@@ -663,11 +695,12 @@ test_that("Check that partial matches are only used for unmatched rownames",
 })
 
 test_that("DS-4298: Don't split strings from Displayr controls", {
-    test.names <- c("A, B", "A", "B", "C")
+    test.names <- c("A", "B", "C")
     control.string <- "A, B"
     attr(control.string, "is.control") <- TRUE
-    expect_equal(getMatchIndex("A, B", test.names), c(2,3))
-    expect_equal(getMatchIndex(control.string, test.names), 1)
+    expect_equal(getMatchIndex("A, B", test.names), c(1, 2))
+    expect_error(getMatchIndex(control.string, test.names),
+                 "Table does not contain row 'A, B'", fixed = TRUE)
 })
 
 test_that("DS-3886: Only CopyAttributes if not a Q Table", {
