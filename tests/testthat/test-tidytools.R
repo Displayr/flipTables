@@ -673,6 +673,8 @@ test_that("A selection that is the full name of a row is not split at its commas
     no.match <- "Store brands (e.g. Alpha, Delta, Beta)"
     expect_silent(ind <- getMatchIndex(no.match, c("Alpha", no.match, "Gamma")))
     expect_equal(ind, 2)
+    # Each piece is also the name of a row
+    expect_equal(getMatchIndex("A, B", c("A, B", "A", "B", "C")), 1)
 })
 
 test_that("A list of names or indices is still split at its commas",
@@ -693,11 +695,12 @@ test_that("Check that partial matches are only used for unmatched rownames",
 })
 
 test_that("DS-4298: Don't split strings from Displayr controls", {
-    test.names <- c("A, B", "A", "B", "C")
+    test.names <- c("A", "B", "C")
     control.string <- "A, B"
     attr(control.string, "is.control") <- TRUE
-    expect_equal(getMatchIndex("A, B", test.names), c(2,3))
-    expect_equal(getMatchIndex(control.string, test.names), 1)
+    expect_equal(getMatchIndex("A, B", test.names), c(1, 2))
+    expect_error(getMatchIndex(control.string, test.names),
+                 "Table does not contain row 'A, B'", fixed = TRUE)
 })
 
 test_that("DS-3886: Only CopyAttributes if not a Q Table", {
