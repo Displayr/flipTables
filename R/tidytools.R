@@ -442,7 +442,16 @@ getMatchIndex <- function(pattern, x, dim = "row", warn = TRUE)
     is.control <- attr(pattern, "is.control")
     pattern <- as.character(pattern)
     attr(pattern, "is.control") <- is.control
-    sel.vec <- if (length(pattern) > 1) pattern else TextAsVector(pattern)
+    sel.vec <- pattern
+    if (length(pattern) <= 1) {
+        sel.vec <- TextAsVector(pattern)
+        # A selection that is the full name of a row or column is not a list of names,
+        # unless each of its comma-separated pieces is also a full name
+        full.names <- TrimWhitespace(x)
+        if (length(sel.vec) > 1 && TrimWhitespace(pattern) %in% full.names &&
+            !all(TrimWhitespace(sel.vec) %in% full.names))
+            sel.vec <- pattern
+    }
     sel.ind <- matchNameOrIndex(sel.vec, x, strip.zeros = FALSE)
     sel.na <- which(is.na(sel.ind))
     warning.msg <- ""
