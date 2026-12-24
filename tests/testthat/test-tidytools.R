@@ -266,6 +266,19 @@ test_that("SelectEntry",
                     c("NAs introduced by coercion", "Columns B, NA ignored for a 1-dimensional table"))
 })
 
+test_that("SelectEntry gives a user error when its input is NULL",
+{
+    expect_error(SelectEntry(NULL, "1", "1"),
+                 "Output not shown because the table or calculation it uses has no data",
+                 class = "UserError")
+})
+
+test_that("SelectEntry reports the missing row when its input is a table with no rows",
+{
+    expect_error(SelectEntry(matrix(numeric(0), 0, 2), "1", "1"),
+                 "Table does not contain row '1'", class = "UserError")
+})
+
 test_that("Sort Rows",
 {
     res <- SortRows(dat, decreasing = TRUE)

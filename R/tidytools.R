@@ -167,11 +167,16 @@ SelectColumns <- function(x, select = NULL, first.k = NA, last.k = NA)
 #' attribute is used to represent a percentage. For legacy reasons it is off by
 #' default (i.e. 5\% is returned as 0.05)
 #' @importFrom verbs Sum
-#' @importFrom flipU IsQTable
+#' @importFrom flipU IsQTable StopForUserError
 #' @export
 SelectEntry <- function(x, row, column = NULL, return.single.value = FALSE,
                         use.statistic.attribute = FALSE)
 {
+    if (is.null(x))
+        StopForUserError("Output not shown because the table or calculation it uses has no data. ",
+                         "If you have just changed a filter or control, please try a different selection. ",
+                         "Otherwise, please check the table or calculation, or ask someone who can edit it to.")
+
     indRow <- indexSelected(x, "row", as.character(row))
 
     stat <- attr(x, "statistic")
